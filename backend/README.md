@@ -112,6 +112,33 @@ AWS_ENDPOINT_URL="http://localhost:4566" \
 Replace `{{function-name}}` with corresponding service name
 (e.g. `coding-workshop-python-service-abcd1234`).
 
+### Running the tests
+
+The services ship with a pytest suite covering login, RBAC, CRUD, validation and
+the analytics/report endpoints. The tests stub the PostgreSQL driver and mock
+the data-access layer, so they need **no database** — only pytest:
+
+```sh
+pip install -r backend/requirements-dev.txt
+cd backend && python -m pytest
+```
+
+Each test imports a service's `function.py` in isolation (the same way
+`_local_dev_server.py` does at runtime) so one service's modules never leak into
+another's. See `backend/tests/conftest.py` for the helpers.
+
+### Conventions used by every service
+
+* **Health check** — `GET /api/{service-name}/health` returns
+  `{"status": "ok", "service": "..."}` and requires no authentication.
+* **Logging** — each request is logged as `METHOD PATH -> STATUS` via the
+  standard `logging` module (visible in Lambda / CloudWatch logs).
+* **Errors** — failures return a consistent `{"error": "..."}` JSON body with an
+  appropriate status code (`400/401/403/404/409/500`).
+* **Analytics** — the user, performance-review, training-record and
+  development-plan services expose `GET /stats` for reporting (HR sees the whole
+  org; managers see their team).
+
 ### Cloud Deployment
 
 To deploy your backend to AWS:

@@ -101,7 +101,10 @@ const server = http.createServer((req, res) => {
       'accept': headers.accept || 'application/json',
       'content-type': headers['content-type'] || 'application/json',
       'user-agent': headers['user-agent'] || 'proxy-server',
-      'host': target.host
+      'host': target.host,
+      // Forward the bearer token so authenticated requests reach the backend.
+      // Without this, every request after login arrives unauthenticated (401).
+      ...(headers.authorization ? { authorization: headers.authorization } : {})
     }
   };
 
